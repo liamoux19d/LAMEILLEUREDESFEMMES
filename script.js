@@ -25,7 +25,7 @@ const CARDS = [
     id: "ennui",
     icon: "🎲",
     title: "Si tu t’ennuies",
-    desc: "Une blague nulle ou un mini-quiz",
+    desc: "Une blague nulle ou un mini-défi",
     type: "randomList",
     buttonLabel: "Une autre !",
     items: [
@@ -157,7 +157,7 @@ const CARDS = [
   }
 ];
 
-// --- LOGIQUE DU SITE (pas besoin de modifier en dessous) ---
+// --- LOGIQUE DU SITE (paquet mélangé sans répétition) ---
 
 const randomQuoteEl = document.getElementById("random-quote");
 const randomBtn = document.getElementById("random-btn");
@@ -169,22 +169,26 @@ const modalTitle = document.getElementById("modal-title");
 const modalBody = document.getElementById("modal-body");
 const modalActions = document.getElementById("modal-actions");
 
-function pickRandom(arr, exclude) {
-  if (arr.length <= 1) return arr[0];
-  let choice;
-  do {
-    choice = arr[Math.floor(Math.random() * arr.length)];
-  } while (choice === exclude);
-  return choice;
+const decks = new WeakMap();
+
+function pickRandom(arr) {
+  if (!decks.has(arr) || decks.get(arr).length === 0) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    decks.set(arr, copy);
+  }
+  return decks.get(arr).pop();
 }
 
 // Bouton de message aléatoire en haut
-let lastRandom = "";
 function showRandomQuote() {
-  lastRandom = pickRandom(RANDOM_MESSAGES, lastRandom);
+  const quote = pickRandom(RANDOM_MESSAGES);
   randomQuoteEl.style.opacity = "0";
   setTimeout(() => {
-    randomQuoteEl.textContent = lastRandom;
+    randomQuoteEl.textContent = quote;
     randomQuoteEl.style.opacity = "1";
   }, 150);
 }
@@ -211,24 +215,21 @@ function openCard(card) {
   modalActions.innerHTML = "";
 
   if (card.type === "randomList") {
-    let current = pickRandom(card.items, "");
     const p = document.createElement("p");
-    p.textContent = current;
+    p.textContent = pickRandom(card.items);
     modalBody.appendChild(p);
 
     const btn = document.createElement("button");
     btn.className = "btn-secondary";
     btn.textContent = card.buttonLabel || "Un autre";
     btn.addEventListener("click", () => {
-      current = pickRandom(card.items, current);
-      p.textContent = current;
+      p.textContent = pickRandom(card.items);
     });
     modalActions.appendChild(btn);
   } else if (card.type === "coupon") {
-    let current = pickRandom(card.coupons, "");
     const box = document.createElement("div");
     box.className = "coupon-box";
-    box.textContent = current;
+    box.textContent = pickRandom(card.coupons);
     modalBody.appendChild(box);
 
     const hint = document.createElement("p");
@@ -242,8 +243,7 @@ function openCard(card) {
     btn.className = "btn-secondary";
     btn.textContent = "Tirer un autre bon";
     btn.addEventListener("click", () => {
-      current = pickRandom(card.coupons, current);
-      box.textContent = current;
+      box.textContent = pickRandom(card.coupons);
     });
     modalActions.appendChild(btn);
   } else if (card.type === "quiz") {
@@ -291,19 +291,21 @@ function openCard(card) {
 // --- LE BOUTON ULTIME ---
 const ultimateBtn = document.getElementById("ultimate-btn");
 
-ultimateBtn.addEventListener("click", () => {
-  modalIcon.textContent = "💌";
-  modalTitle.textContent = "Le message ultime";
-  modalBody.innerHTML = `
-    <p style="font-size: 1.06rem; line-height: 1.75; margin-bottom: 14px;">
-      Je suis vraiment trop content de t’avoir rencontrée.<br><br>
-      J’ai tellement hâte de te voir à Paris… Franchement, ça va être incroyable, on va pouvoir faire plein de choses ensemble, profiter à fond et créer encore plein de beaux souvenirs.<br><br>
-      Merci d’être toi, vraiment. J’ai trop de chance de t’avoir. ♥
-    </p>
-  `;
-  modalActions.innerHTML = "";
-  modalOverlay.classList.remove("hidden");
-});
+if (ultimateBtn) {
+  ultimateBtn.addEventListener("click", () => {
+    modalIcon.textContent = "💌";
+    modalTitle.textContent = "Le message ultime";
+    modalBody.innerHTML = `
+      <p style="font-size: 1.06rem; line-height: 1.75; margin-bottom: 14px;">
+        Je suis vraiment trop content de t’avoir rencontrée.<br><br>
+        J’ai tellement hâte de te voir à Paris… Franchement, ça va être incroyable, on va pouvoir faire plein de choses ensemble, profiter à fond et créer encore plein de beaux souvenirs.<br><br>
+        Merci d’être toi, vraiment. J’ai trop de chance de t’avoir. ♥
+      </p>
+    `;
+    modalActions.innerHTML = "";
+    modalOverlay.classList.remove("hidden");
+  });
+}
 
 // Fermeture de la modale
 function closeModal() {
