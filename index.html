@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pour toi, quand tu en as besoin</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="badge">Un petit coin rien que pour toi</p>
+      <h1 id="main-title">Coucou toi</h1>
+      <p class="subtitle">
+        Si tu t’ennuies, si tu as besoin d’un sourire ou juste d’un petit mot, choisis une carte ci-dessous.
+      </p>
+    </header>
+
+    <!-- Générateur de message aléatoire mignon -->
+    <section class="random-box">
+      <p class="random-label">Besoin d’une dose d’amour immédiate ?</p>
+      <p id="random-quote" class="random-quote">Clique sur le bouton pour découvrir un petit mot…</p>
+      <button id="random-btn" class="btn-primary">Un mot au hasard</button>
+    </section>
+
+    <!-- Grille des cartes "Ouvre quand..." -->
+    <main class="grid" id="cards-grid"></main>
+
+    <footer>
+      <p>Fait avec beaucoup de love · <span id="footer-note">Toujours là pour toi</span></p>
+    </footer>
+  </div>
+
+  <!-- Fenêtre (modale) qui s'ouvre quand on clique sur une carte -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button id="modal-close" class="modal-close" aria-label="Fermer">✕</button>
+      <div id="modal-icon" class="modal-icon"></div>
+      <h2 id="modal-title"></h2>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
