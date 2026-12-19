@@ -288,6 +288,23 @@ function openCard(card) {
   modalOverlay.classList.remove("hidden");
 }
 
+// --- LE BOUTON ULTIME ---
+const ultimateBtn = document.getElementById("ultimate-btn");
+
+ultimateBtn.addEventListener("click", () => {
+  modalIcon.textContent = "💌";
+  modalTitle.textContent = "Le message ultime";
+  modalBody.innerHTML = `
+    <p style="font-size: 1.06rem; line-height: 1.75; margin-bottom: 14px;">
+      Je suis vraiment trop content de t’avoir rencontrée.<br><br>
+      J’ai tellement hâte de te voir à Paris… Franchement, ça va être incroyable, on va pouvoir faire plein de choses ensemble, profiter à fond et créer encore plein de beaux souvenirs.<br><br>
+      Merci d’être toi, vraiment. J’ai trop de chance de t’avoir. ♥
+    </p>
+  `;
+  modalActions.innerHTML = "";
+  modalOverlay.classList.remove("hidden");
+});
+
 // Fermeture de la modale
 function closeModal() {
   modalOverlay.classList.add("hidden");
